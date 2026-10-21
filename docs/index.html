@@ -159,7 +159,8 @@
     /* ─────────────────────────── HERO ───────────────────────────── */
     .hero {
       position: relative;
-      min-height: 100vh;
+      min-height: 100svh;
+      height: 100svh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -176,6 +177,7 @@
     .hero-inner {
       position: relative;
       z-index: 1;
+      flex-shrink: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -196,27 +198,8 @@
       letter-spacing: -1.5px;
       color: var(--text-primary);
     }
-    .headline-line {
-      display: block;
-      overflow: hidden;
-      padding-block: 0.08em;
-      margin-block: -0.08em;
-    }
-    .headline-line-inner {
-      display: inline-block;
-      transform-origin: 50% 100%;
-    }
-    .headline-accent {
-      display: inline-block;
-      color: var(--accent);
-    }
-    .hero-sub {
-      font-size: clamp(0.9rem, 1.6vw, 1.05rem);
-      color: var(--text-secondary);
-      max-width: 520px;
-      opacity: 0;
-      margin-top: 2px;
-    }
+    .hero-headline .word { display: inline-block; }
+    .hero-headline .word-alive { color: var(--accent); }
 
     /* ── Illustration ── */
     .hero-illus {
@@ -224,7 +207,8 @@
       width: 100vw;
       height: 65vh;
       margin-top: -4px;
-      flex-shrink: 0;
+      min-height: 0;
+      flex-shrink: 1;
     }
     #laptop-canvas {
       position: absolute;
@@ -233,7 +217,7 @@
       height: 100%;
     }
     /* ── CTA button ── */
-    .hero-cta-wrap { position: relative; z-index: 2; width: 100%; display: flex; justify-content: center; margin-top: -44px; opacity: 0; }
+    .hero-cta-wrap { position: relative; z-index: 2; width: 100%; display: flex; justify-content: center; margin-top: -44px; flex-shrink: 0; }
     .hero-btn {
       position: relative;
       display: inline-flex;
@@ -1250,13 +1234,16 @@
       .scene-visual { display: flex; justify-content: center; }
       .terminal-window, .dashboard-window { max-width: 100%; }
       .nav { padding: 0 18px; }
-      .nav-right-group { gap: 6px; margin-left: 12px; }
-      .nav-donate-btn, .nav-star-btn { font-size: 11px; line-height: 1.25; padding: 6px 8px; }
+      .nav-brand { flex-shrink: 0; white-space: nowrap; }
+      .nav-right-group { flex-shrink: 0; gap: 6px; margin-left: 12px; }
+      .nav-donate-btn, .nav-star-btn { min-height: 44px; font-size: 11px; line-height: 1.25; padding: 6px 8px; white-space: nowrap; }
       .nav-star-icon { flex-shrink: 0; }
       .dl-col { min-width: 0; }
       .scroll-indicator { display: none !important; }
     }
     @media (max-width: 480px) {
+      .nav-action-label { display: none; }
+      .nav-donate-btn, .nav-star-btn { flex: 0 0 44px; width: 44px; height: 44px; justify-content: center; padding: 0; }
       .download-cols { grid-template-columns: 1fr; }
       .pricing-card { padding: 32px 20px; }
       .stat-cards { grid-template-columns: repeat(2,1fr); }
@@ -1320,13 +1307,13 @@
     </a>
     <div class="nav-right-group">
       <a href="https://buymeacoffee.com/professorvolodymyr" target="_blank" rel="noopener noreferrer" class="nav-donate-btn" aria-label="Buy Coffeetosh a Coffee">
-        ☕ Buy Coffeetosh a Coffee
+        <span aria-hidden="true">☕<span class="nav-action-label"> Buy Coffeetosh a Coffee</span></span>
       </a>
       <a href="https://github.com/prophesourvolodymyr/CoffeeTosh" target="_blank" rel="noopener noreferrer" class="nav-star-btn" aria-label="Star Coffeetosh on GitHub">
         <svg class="nav-star-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M12 3.5l2.66 5.4 5.96.87-4.3 4.2 1.02 5.93L12 17.1 6.66 19.9l1.02-5.93-4.3-4.2 5.96-.87L12 3.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        Star on GitHub
+        <span class="nav-action-label">Star on GitHub</span>
       </a>
     </div>
   </nav>
@@ -1337,11 +1324,8 @@
     <!-- Text block (max-width constrained) -->
     <div class="hero-inner">
       <h1 class="hero-headline" aria-label="Addicting your mac to stay alive">
-        <span class="headline-line"><span class="headline-line-inner">Addicting your mac</span></span>
-        <span class="headline-line"><span class="headline-line-inner">to stay <span class="headline-accent">alive</span></span></span>
+        <span class="word">Addicting</span>&nbsp;<span class="word">your</span>&nbsp;<span class="word">mac</span>&nbsp;<span class="word">to</span>&nbsp;<span class="word">stay</span>&nbsp;<span class="word word-alive">alive</span>
       </h1>
-
-      <p class="hero-sub">Keeps your Mac awake using native macOS power management — no admin access, no system modifications. Open-source and free forever.</p>
     </div>
 
     <!-- 3D illustration — direct child of .hero so width:100vw works exactly as in Section 1 -->
@@ -1681,24 +1665,18 @@
     /* ─── Hero Timeline ─── */
     (function heroTimeline() {
       const media = gsap.matchMedia();
-      const headline = '.headline-line-inner';
-      const entranceElements = '.nav, .hero-sub, #hero-cta-wrap';
+      const headline = '.hero-headline .word';
+      const entranceElements = '.nav, #hero-cta-wrap';
       media.add('(prefers-reduced-motion: no-preference)', () => {
         const tl = gsap.timeline({ delay: 0.15 });
-        gsap.set(headline, { yPercent: 115, rotate: 3, opacity: 0 });
+        gsap.set(headline, { y: 24, opacity: 0 });
         gsap.set('.nav', { y: -20, opacity: 0 });
-        gsap.set('.hero-sub, #hero-cta-wrap', { y: 12, opacity: 0 });
         tl.to('.nav', { y: 0, opacity: 1, duration: 0.55, ease: 'power2.out' }, 0);
         tl.to(headline, {
-          yPercent: 0, rotate: 0, opacity: 1,
-          duration: 1.2, stagger: 0.18, ease: 'expo.out',
+          y: 0, opacity: 1,
+          duration: 0.6, stagger: 0.07, ease: 'back.out(1.2)',
           clearProps: 'transform,opacity'
         }, 0.2);
-        tl.fromTo('.headline-accent', { color: '#F0E6D8' }, {
-          color: '#D4923A', duration: 0.8, ease: 'power2.out', clearProps: 'color'
-        }, 0.9);
-        tl.to('.hero-sub', { y: 0, opacity: 1, duration: 0.7, ease: 'power2.out' }, 0.85);
-        tl.to('#hero-cta-wrap', { y: 0, opacity: 1, duration: 0.7, ease: 'power2.out' }, 1.05);
       });
       media.add('(prefers-reduced-motion: reduce)', () => {
         gsap.set(headline + ', ' + entranceElements, { opacity: 1, clearProps: 'transform' });
